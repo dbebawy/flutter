@@ -37,7 +37,6 @@ class WebParagraphStyle implements ui.ParagraphStyle {
     ui.StrutStyle? strutStyle,
     this.textHeightBehavior,
     this.hyphens,
-    this.hyphenCharacter,
   }) : _strutStyle = strutStyle as WebStrutStyle?,
        _textStyle = WebTextStyle(
          fontFamily: fontFamily,
@@ -67,11 +66,13 @@ class WebParagraphStyle implements ui.ParagraphStyle {
 
   final ui.Hyphens? hyphens;
 
-  final String? hyphenCharacter;
-
   /// The string drawn at the end of a line that breaks at a soft hyphen
   /// (U+00AD), or null if none is drawn.
-  String? get softHyphenString => hyphens == ui.Hyphens.hidden ? null : (hyphenCharacter ?? '-');
+  String? get softHyphenString => switch (hyphens) {
+    ui.ManualHyphens(:final String character) => character,
+    ui.HiddenHyphens() => null,
+    null => ui.Hyphens.manual.character,
+  };
 
   WebStrutStyle? get strutStyle => _strutStyle;
   final WebStrutStyle? _strutStyle;
@@ -92,8 +93,7 @@ class WebParagraphStyle implements ui.ParagraphStyle {
         textHeightBehavior == other.textHeightBehavior &&
         _strutStyle == other._strutStyle &&
         _textStyle == other._textStyle &&
-        hyphens == other.hyphens &&
-        hyphenCharacter == other.hyphenCharacter;
+        hyphens == other.hyphens;
   }
 
   @override
@@ -107,7 +107,6 @@ class WebParagraphStyle implements ui.ParagraphStyle {
       _strutStyle,
       _textStyle,
       hyphens,
-      hyphenCharacter,
     );
   }
 
@@ -123,7 +122,6 @@ class WebParagraphStyle implements ui.ParagraphStyle {
           'ellipsis: $ellipsis, '
           'textHeightBehavior: $textHeightBehavior, '
           'hyphens: $hyphens, '
-          'hyphenCharacter: $hyphenCharacter, '
           'strutStyle: $_strutStyle, '
           'textAlign: $textAlign'
           'textStyle: $_textStyle'

@@ -856,7 +856,7 @@ class Text extends StatelessWidget {
         defaultValue: null,
       ),
     );
-    properties.add(EnumProperty<ui.Hyphens>('hyphens', hyphens, defaultValue: null));
+    properties.add(DiagnosticsProperty<ui.Hyphens>('hyphens', hyphens, defaultValue: null));
     if (semanticsLabel != null) {
       properties.add(StringProperty('semanticsLabel', semanticsLabel));
     }

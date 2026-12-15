@@ -429,11 +429,11 @@ ParagraphStyleHandle _createNativeParagraphStyle(
     }
     paragraphStyleSetApplyRoundingHack(handle, false);
     // Like the native engine, render soft hyphens unless they are hidden.
-    paragraphStyleSetRenderSoftHyphens(handle, style.hyphens != ui.Hyphens.hidden);
-    if (style.hyphenCharacter != null) {
-      final SkStringHandle hyphenCharacterHandle = skStringFromDartString(style.hyphenCharacter!);
-      paragraphStyleSetSoftHyphenString(handle, hyphenCharacterHandle);
-      skStringFree(hyphenCharacterHandle);
+    paragraphStyleSetRenderSoftHyphens(handle, style.hyphens is! ui.HiddenHyphens);
+    if (style.hyphens case ui.ManualHyphens(:final String character)) {
+      final SkStringHandle characterHandle = skStringFromDartString(character);
+      paragraphStyleSetSoftHyphenString(handle, characterHandle);
+      skStringFree(characterHandle);
     }
     return handle;
   } catch (_) {

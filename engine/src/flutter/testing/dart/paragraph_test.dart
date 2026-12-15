@@ -78,10 +78,10 @@ void main() {
     expect(longestLine(null), longestLine(Hyphens.manual));
   });
 
-  test('ParagraphStyle.hyphenCharacter is passed to the text layout', () {
-    double longestLine(String? hyphenCharacter) {
+  test('Hyphens.withCharacter is passed to the text layout', () {
+    double longestLine(Hyphens? hyphens) {
       final builder = ParagraphBuilder(
-        ParagraphStyle(fontFamily: 'FlutterTest', fontSize: 10.0, hyphenCharacter: hyphenCharacter),
+        ParagraphStyle(fontFamily: 'FlutterTest', fontSize: 10.0, hyphens: hyphens),
       );
       // Breaks at the soft hyphen into 'abcd' and 'efg'. Every FlutterTest
       // glyph is 1 em wide, so the first line is the longest.
@@ -93,10 +93,11 @@ void main() {
 
     // 'abcd' plus the default hyphen is 5 glyphs.
     expect(longestLine(null), 50.0);
+    expect(longestLine(Hyphens.manual), 50.0);
     // 'abcd' plus '--' is 6 glyphs.
-    expect(longestLine('--'), 60.0);
+    expect(longestLine(const Hyphens.withCharacter('--')), 60.0);
     // 'abcd' alone is 4 glyphs, since the empty string draws nothing at the break.
-    expect(longestLine(''), 40.0);
+    expect(longestLine(const Hyphens.withCharacter('')), 40.0);
   });
 
   test('predictably lays out a multi-line paragraph', () {

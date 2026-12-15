@@ -63,51 +63,78 @@ void testParagraphStyle() {
   final ps3 = ParagraphStyle(fontWeight: FontWeight.w700, fontSize: 12.0, height: 123.0);
   final ps4 = ParagraphStyle(fontWeight: FontWeight.w700, fontSize: 12.0, height: kTextHeightNone);
   final ps5 = ParagraphStyle(hyphens: Hyphens.hidden);
-  final ps6 = ParagraphStyle(hyphenCharacter: '\u2010');
+  final ps6 = ParagraphStyle(hyphens: const Hyphens.withCharacter('\u2010'));
 
   test('ParagraphStyle toString works', () {
     expect(
       ps0.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: TextDirection.ltr, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 14.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: unspecified, textDirection: TextDirection.ltr, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 14.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified)',
       ),
     );
     expect(
       ps1.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: TextDirection.rtl, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 14.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: unspecified, textDirection: TextDirection.rtl, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 14.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified)',
       ),
     );
     expect(
       ps2.toString(),
       equals(
-        'ParagraphStyle(textAlign: TextAlign.center, textDirection: unspecified, fontWeight: FontWeight.w800, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 10.0, height: 100.0x, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: TextAlign.center, textDirection: unspecified, fontWeight: FontWeight.w800, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 10.0, height: 100.0x, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified)',
       ),
     );
     expect(
       ps3.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: FontWeight.w700, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 12.0, height: 123.0x, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: FontWeight.w700, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 12.0, height: 123.0x, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified)',
       ),
     );
     expect(
       ps4.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: FontWeight.w700, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 12.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: FontWeight.w700, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: 12.0, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified)',
       ),
     );
     expect(
       ps5.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: unspecified, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: Hyphens.hidden, hyphenCharacter: unspecified)',
+        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: unspecified, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: Hyphens.hidden)',
       ),
     );
     expect(
       ps6.toString(),
       equals(
-        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: unspecified, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: unspecified, hyphenCharacter: "\u2010")',
+        'ParagraphStyle(textAlign: unspecified, textDirection: unspecified, fontWeight: unspecified, fontStyle: unspecified, maxLines: unspecified, textHeightBehavior: unspecified, fontFamily: unspecified, fontSize: unspecified, height: unspecified, strutStyle: unspecified, ellipsis: unspecified, locale: unspecified, hyphens: Hyphens.withCharacter("\u2010"))',
       ),
     );
+  });
+
+  test('Hyphens values compare by kind and character', () {
+    expect(Hyphens.manual, const Hyphens.withCharacter('-'));
+    expect(Hyphens.manual.character, '-');
+    expect(const Hyphens.withCharacter('\u2010'), const Hyphens.withCharacter('\u2010'));
+    expect(const Hyphens.withCharacter('\u2010'), isNot(Hyphens.manual));
+    expect(Hyphens.hidden, isNot(Hyphens.manual));
+    expect(
+      ParagraphStyle(hyphens: const Hyphens.withCharacter('\u2010')),
+      ParagraphStyle(hyphens: const Hyphens.withCharacter('\u2010')),
+    );
+    expect(
+      ParagraphStyle(hyphens: const Hyphens.withCharacter('\u2010')),
+      isNot(ParagraphStyle(hyphens: Hyphens.manual)),
+    );
+  });
+
+  test('Hyphens can be switched on exhaustively', () {
+    String describe(Hyphens hyphens) => switch (hyphens) {
+      ManualHyphens(:final String character) => 'manual "$character"',
+      HiddenHyphens() => 'hidden',
+    };
+
+    expect(describe(Hyphens.manual), 'manual "-"');
+    expect(describe(const Hyphens.withCharacter('')), 'manual ""');
+    expect(describe(Hyphens.hidden), 'hidden');
   });
 }
 

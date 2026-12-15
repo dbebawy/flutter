@@ -85,10 +85,9 @@ SkParagraphStyle _toSkParagraphStyle(EngineParagraphStyle style, CkFontCollectio
   properties.textStyle = _toSkTextStyleProperties(style.getTextStyle(), fontCollection);
   properties.applyRoundingHack = false;
   // Like the native engine, render soft hyphens unless they are hidden.
-  properties.renderSoftHyphens = style.hyphens != ui.Hyphens.hidden;
-  final String? hyphenCharacter = style.hyphenCharacter;
-  if (hyphenCharacter != null) {
-    properties.softHyphenString = hyphenCharacter;
+  properties.renderSoftHyphens = style.hyphens is! ui.HiddenHyphens;
+  if (style.hyphens case ui.ManualHyphens(:final String character)) {
+    properties.softHyphenString = character;
   }
 
   return canvasKit.ParagraphStyle(properties);

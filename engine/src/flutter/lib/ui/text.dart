@@ -1331,14 +1331,70 @@ enum TextAlign {
 ///
 /// This does not change where lines break, since Flutter always treats U+00AD
 /// as a line-break opportunity.
-enum Hyphens {
-  /// A hyphen glyph is rendered at the end of a line that breaks on a soft
-  /// hyphen (U+00AD). Soft hyphens elsewhere remain invisible.
-  manual,
+///
+/// The possible values are [Hyphens.manual], [Hyphens.hidden], and
+/// [Hyphens.withCharacter]. Use a `switch` on [ManualHyphens] and
+/// [HiddenHyphens] to handle each kind.
+sealed class Hyphens {
+  const Hyphens._();
+
+  /// Renders `character` at the end of a line that breaks on a soft hyphen
+  /// (U+00AD), instead of a hyphen-minus.
+  ///
+  /// Line breaking leaves room for `character` when it can, so a longer
+  /// string can move a break earlier. The empty string draws nothing, but the
+  /// line still breaks there. The string is shaped as a single run in the
+  /// style of the text before it, so it should be short, typically one
+  /// character, and supported by that text's font.
+  ///
+  /// For example, `Hyphens.withCharacter('\u2010')` draws a typographic
+  /// hyphen (U+2010).
+  const factory Hyphens.withCharacter(String character) = ManualHyphens._;
+
+  /// A hyphen-minus ("-") is rendered at the end of a line that breaks on a
+  /// soft hyphen (U+00AD). Soft hyphens elsewhere remain invisible.
+  ///
+  /// This is the default.
+  static const ManualHyphens manual = ManualHyphens._('-');
 
   /// No hyphen glyph is rendered for soft hyphens. The line still breaks at
   /// U+00AD; only the glyph is suppressed.
-  hidden,
+  static const HiddenHyphens hidden = HiddenHyphens._();
+}
+
+/// Soft hyphens (U+00AD) that fall at a line break render [character].
+///
+/// Obtain one with [Hyphens.manual] or [Hyphens.withCharacter].
+final class ManualHyphens extends Hyphens {
+  const ManualHyphens._(this.character) : super._();
+
+  /// The string drawn at the end of a line that breaks at a soft hyphen.
+  final String character;
+
+  @override
+  bool operator ==(Object other) => other is ManualHyphens && other.character == character;
+
+  @override
+  int get hashCode => character.hashCode;
+
+  @override
+  String toString() => character == '-' ? 'Hyphens.manual' : 'Hyphens.withCharacter("$character")';
+}
+
+/// Soft hyphens (U+00AD) are never rendered, even at a line break.
+///
+/// Obtain one with [Hyphens.hidden].
+final class HiddenHyphens extends Hyphens {
+  const HiddenHyphens._() : super._();
+
+  @override
+  bool operator ==(Object other) => other is HiddenHyphens;
+
+  @override
+  int get hashCode => (HiddenHyphens).hashCode;
+
+  @override
+  String toString() => 'Hyphens.hidden';
 }
 
 /// A horizontal line used for aligning text.
@@ -1952,7 +2008,8 @@ class TextStyle {
 //  - Element 6: The encoded value of |textHeightBehavior|, except its leading
 //    distribution.
 //
-//  - Element 7: The enum index of the |hyphens|.
+//  - Element 7: 0 if |hyphens| is a [ManualHyphens], 1 if it is a
+//    [HiddenHyphens].
 Int32List _encodeParagraphStyle(
   TextAlign? textAlign,
   TextDirection? textDirection,
@@ -1967,7 +2024,6 @@ Int32List _encodeParagraphStyle(
   String? ellipsis,
   Locale? locale,
   Hyphens? hyphens,
-  String? hyphenCharacter,
 ) {
   final result = Int32List(8); // also update paragraph_builder.cc
   if (textAlign != null) {
@@ -2022,11 +2078,14 @@ Int32List _encodeParagraphStyle(
   }
   if (hyphens != null) {
     result[0] |= 1 << 13;
-    result[7] = hyphens.index;
+    result[7] = switch (hyphens) {
+      ManualHyphens() => 0,
+      HiddenHyphens() => 1,
+    };
   }
-  if (hyphenCharacter != null) {
+  if (hyphens is ManualHyphens) {
     result[0] |= 1 << 14;
-    // Passed separately to native.
+    // The character is passed separately to native.
   }
   return result;
 }
@@ -2095,17 +2154,9 @@ class ParagraphStyle {
   ///
   /// * `locale`: The locale used to select region-specific glyphs.
   ///
-  /// * `hyphens`: Whether to render a hyphen glyph for soft hyphens (U+00AD)
-  ///   that fall at a line break. Defaults to [Hyphens.manual].
-  ///
-  /// * `hyphenCharacter`: The string drawn at the end of a line that breaks
-  ///   at a soft hyphen (U+00AD). If null, a hyphen-minus ("-") is drawn. Line
-  ///   breaking leaves room for the string when it can, so a longer string can
-  ///   move a break earlier. The empty string draws nothing, but the line
-  ///   still breaks there. Has no effect when `hyphens` is [Hyphens.hidden].
-  ///   The string is shaped as a single run in the style of the text before
-  ///   it, so it should be short, typically one character, and supported by
-  ///   that text's font.
+  /// * `hyphens`: What to render for soft hyphens (U+00AD) that fall at a
+  ///   line break. Defaults to [Hyphens.manual]. Use [Hyphens.withCharacter]
+  ///   to draw a string other than a hyphen-minus.
   ParagraphStyle({
     TextAlign? textAlign,
     TextDirection? textDirection,
@@ -2120,7 +2171,6 @@ class ParagraphStyle {
     String? ellipsis,
     Locale? locale,
     Hyphens? hyphens,
-    String? hyphenCharacter,
   }) : _encoded = _encodeParagraphStyle(
          textAlign,
          textDirection,
@@ -2135,7 +2185,6 @@ class ParagraphStyle {
          ellipsis,
          locale,
          hyphens,
-         hyphenCharacter,
        ),
        _fontFamily = fontFamily,
        _fontSize = fontSize,
@@ -2143,7 +2192,7 @@ class ParagraphStyle {
        _strutStyle = strutStyle,
        _ellipsis = ellipsis,
        _locale = locale,
-       _hyphenCharacter = hyphenCharacter,
+       _hyphens = hyphens,
        _leadingDistribution =
            textHeightBehavior?.leadingDistribution ?? TextLeadingDistribution.proportional;
 
@@ -2154,7 +2203,7 @@ class ParagraphStyle {
   final StrutStyle? _strutStyle;
   final String? _ellipsis;
   final Locale? _locale;
-  final String? _hyphenCharacter;
+  final Hyphens? _hyphens;
   final TextLeadingDistribution _leadingDistribution;
 
   @override
@@ -2172,7 +2221,7 @@ class ParagraphStyle {
         other._strutStyle == _strutStyle &&
         other._ellipsis == _ellipsis &&
         other._locale == _locale &&
-        other._hyphenCharacter == _hyphenCharacter &&
+        other._hyphens == _hyphens &&
         other._leadingDistribution == _leadingDistribution &&
         _listEquals<int>(other._encoded, _encoded);
   }
@@ -2185,7 +2234,7 @@ class ParagraphStyle {
     _height,
     _ellipsis,
     _locale,
-    _hyphenCharacter,
+    _hyphens,
     _leadingDistribution,
   );
 
@@ -2204,8 +2253,7 @@ class ParagraphStyle {
         'strutStyle: ${_encoded[0] & 0x400 == 0x400 ? _strutStyle : "unspecified"}, '
         'ellipsis: ${_encoded[0] & 0x800 == 0x800 ? '"$_ellipsis"' : "unspecified"}, '
         'locale: ${_encoded[0] & 0x1000 == 0x1000 ? _locale : "unspecified"}, '
-        'hyphens: ${_encoded[0] & 0x2000 == 0x2000 ? Hyphens.values[_encoded[7]] : "unspecified"}, '
-        'hyphenCharacter: ${_encoded[0] & 0x4000 == 0x4000 ? '"$_hyphenCharacter"' : "unspecified"}'
+        'hyphens: ${_hyphens ?? "unspecified"}'
         ')';
   }
 }
@@ -3630,7 +3678,10 @@ base class _NativeParagraphBuilder extends NativeFieldWrapperClass1 implements P
       style._height ?? 0,
       style._ellipsis ?? '',
       _encodeLocale(style._locale),
-      style._hyphenCharacter ?? '',
+      switch (style._hyphens) {
+        ManualHyphens(:final String character) => character,
+        HiddenHyphens() || null => '',
+      },
     );
   }
 

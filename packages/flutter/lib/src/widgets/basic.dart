@@ -6796,7 +6796,7 @@ class RichText extends MultiChildRenderObjectWidget {
         defaultValue: null,
       ),
     );
-    properties.add(EnumProperty<Hyphens>('hyphens', hyphens, defaultValue: Hyphens.manual));
+    properties.add(DiagnosticsProperty<Hyphens>('hyphens', hyphens, defaultValue: Hyphens.manual));
   }
 }
 

@@ -137,9 +137,6 @@ final Map<String, _ParagraphStylePropertyPopulator> _populatorsA =
       'hyphens': (_TestParagraphStyleBuilder builder) {
         builder.hyphens = ui.Hyphens.manual;
       },
-      'hyphenCharacter': (_TestParagraphStyleBuilder builder) {
-        builder.hyphenCharacter = '-';
-      },
     };
 
 final Map<String, _ParagraphStylePropertyPopulator> _populatorsB =
@@ -181,10 +178,7 @@ final Map<String, _ParagraphStylePropertyPopulator> _populatorsB =
         builder.locale = const ui.Locale('fr', 'CA');
       },
       'hyphens': (_TestParagraphStyleBuilder builder) {
-        builder.hyphens = ui.Hyphens.hidden;
-      },
-      'hyphenCharacter': (_TestParagraphStyleBuilder builder) {
-        builder.hyphenCharacter = '\u2010';
+        builder.hyphens = const ui.Hyphens.withCharacter('\u2010');
       },
     };
 
@@ -202,7 +196,6 @@ class _TestParagraphStyleBuilder {
   String? ellipsis;
   ui.Locale? locale;
   ui.Hyphens? hyphens;
-  String? hyphenCharacter;
 
   ui.ParagraphStyle build() {
     return ui.ParagraphStyle(
@@ -219,7 +212,6 @@ class _TestParagraphStyleBuilder {
       ellipsis: ellipsis,
       locale: locale,
       hyphens: hyphens,
-      hyphenCharacter: hyphenCharacter,
     );
   }
 }

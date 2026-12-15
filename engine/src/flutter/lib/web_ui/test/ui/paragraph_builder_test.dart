@@ -225,10 +225,10 @@ Future<void> testMain() async {
     });
   });
 
-  group('hyphenCharacter', () {
-    double longestLine(String? hyphenCharacter) {
+  group('Hyphens.withCharacter', () {
+    double longestLine(Hyphens? hyphens) {
       final builder = ParagraphBuilder(
-        ParagraphStyle(fontSize: 10, fontFamily: 'FlutterTest', hyphenCharacter: hyphenCharacter),
+        ParagraphStyle(fontSize: 10, fontFamily: 'FlutterTest', hyphens: hyphens),
       );
       // Breaks at the soft hyphen into 'abcd' and 'efg'.
       builder.addText('abcd\u00ADefg');
@@ -237,8 +237,9 @@ Future<void> testMain() async {
 
     test('is drawn at a soft hyphen line break', () {
       expect(longestLine(null), 50);
-      expect(longestLine('--'), 60);
-      expect(longestLine(''), 40);
+      expect(longestLine(Hyphens.manual), 50);
+      expect(longestLine(const Hyphens.withCharacter('--')), 60);
+      expect(longestLine(const Hyphens.withCharacter('')), 40);
     });
   });
 }

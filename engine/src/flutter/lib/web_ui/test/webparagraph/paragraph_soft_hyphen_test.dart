@@ -23,7 +23,6 @@ ui.Paragraph layoutParagraph(
   String text,
   double width, {
   ui.Hyphens? hyphens,
-  String? hyphenCharacter,
   ui.TextDirection textDirection = ui.TextDirection.ltr,
   ui.TextAlign? textAlign,
   int? maxLines,
@@ -34,7 +33,6 @@ ui.Paragraph layoutParagraph(
       fontFamily: 'FlutterTest',
       fontSize: 10,
       hyphens: hyphens,
-      hyphenCharacter: hyphenCharacter,
       textDirection: textDirection,
       textAlign: textAlign,
       maxLines: maxLines,
@@ -134,16 +132,24 @@ Future<void> testMain() async {
       expect(metrics[1].width, closeTo(10, tolerance));
     });
 
-    test('draws a multi-character hyphenCharacter', () {
+    test('draws a multi-character Hyphens.withCharacter', () {
       const text = 'abcd\u00ADefgh';
-      final ui.Paragraph paragraph = layoutParagraph(text, 65, hyphenCharacter: '--');
+      final ui.Paragraph paragraph = layoutParagraph(
+        text,
+        65,
+        hyphens: const ui.Hyphens.withCharacter('--'),
+      );
       expect(lineBreaks(paragraph, text), 'abcd|efgh');
       expect(paragraph.longestLine, closeTo(60, tolerance));
     });
 
-    test('draws nothing for an empty hyphenCharacter', () {
+    test('draws nothing for an empty Hyphens.withCharacter', () {
       const text = 'abcd\u00ADefgh';
-      final ui.Paragraph paragraph = layoutParagraph(text, 45, hyphenCharacter: '');
+      final ui.Paragraph paragraph = layoutParagraph(
+        text,
+        45,
+        hyphens: const ui.Hyphens.withCharacter(''),
+      );
       expect(lineBreaks(paragraph, text), 'abcd|efgh');
       expect(paragraph.longestLine, closeTo(40, tolerance));
     });

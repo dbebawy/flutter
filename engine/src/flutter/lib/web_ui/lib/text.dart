@@ -406,7 +406,6 @@ abstract class ParagraphStyle {
     String? ellipsis,
     Locale? locale,
     Hyphens? hyphens,
-    String? hyphenCharacter,
   }) => engine.isWebParagraphEnabled
       ? engine.WebParagraphStyle(
           textAlign: textAlign,
@@ -422,7 +421,6 @@ abstract class ParagraphStyle {
           ellipsis: ellipsis,
           locale: locale,
           hyphens: hyphens,
-          hyphenCharacter: hyphenCharacter,
         )
       : engine.EngineParagraphStyle(
           textAlign: textAlign,
@@ -438,7 +436,6 @@ abstract class ParagraphStyle {
           ellipsis: ellipsis,
           locale: locale,
           hyphens: hyphens,
-          hyphenCharacter: hyphenCharacter,
         );
 }
 
@@ -517,7 +514,43 @@ abstract class StrutStyle {
 enum TextDirection { rtl, ltr }
 
 /// The behavior of soft hyphens (U+00AD) at a line break.
-enum Hyphens { manual, hidden }
+sealed class Hyphens {
+  const Hyphens._();
+
+  const factory Hyphens.withCharacter(String character) = ManualHyphens._;
+
+  static const ManualHyphens manual = ManualHyphens._('-');
+
+  static const HiddenHyphens hidden = HiddenHyphens._();
+}
+
+final class ManualHyphens extends Hyphens {
+  const ManualHyphens._(this.character) : super._();
+
+  final String character;
+
+  @override
+  bool operator ==(Object other) => other is ManualHyphens && other.character == character;
+
+  @override
+  int get hashCode => character.hashCode;
+
+  @override
+  String toString() => character == '-' ? 'Hyphens.manual' : 'Hyphens.withCharacter("$character")';
+}
+
+final class HiddenHyphens extends Hyphens {
+  const HiddenHyphens._() : super._();
+
+  @override
+  bool operator ==(Object other) => other is HiddenHyphens;
+
+  @override
+  int get hashCode => (HiddenHyphens).hashCode;
+
+  @override
+  String toString() => 'Hyphens.hidden';
+}
 
 class TextBox {
   const TextBox.fromLTRBD(this.left, this.top, this.right, this.bottom, this.direction);

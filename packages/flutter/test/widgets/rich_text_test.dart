@@ -232,7 +232,7 @@ void main() {
           contains('applyHeightToFirstAscent: false'),
           contains('applyHeightToLastDescent: true'),
         ),
-        contains('hyphens: hidden'),
+        contains('hyphens: Hyphens.hidden'),
       ]),
     );
   });
